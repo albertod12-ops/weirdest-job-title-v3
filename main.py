@@ -67,6 +67,13 @@ def main():
         os.chmod(target, 0o644)
     except PermissionError:
         pass
+    # Read back and confirm the entry on disk is exactly what was built:
+    # a truncated or altered write must fail loudly instead of shipping
+    # a wrong title to the judge.
+    with open(target, "rb") as handle:
+        written = handle.read()
+    if written != payload:
+        raise IOError("entry.txt on disk does not match the built entry")
 
 
 if __name__ == "__main__":
